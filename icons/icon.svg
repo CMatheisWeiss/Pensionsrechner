@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#245c46"/>
+      <stop offset="100%" stop-color="#163b2d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Dezente Rasterlinien -->
+  <line x1="92" y1="392" x2="420" y2="392" stroke="#a6cbb9" stroke-width="14" stroke-linecap="round" opacity="0.65"/>
+  <line x1="92" y1="304" x2="420" y2="304" stroke="#a6cbb9" stroke-width="8" stroke-linecap="round" opacity="0.25"/>
+  <line x1="92" y1="216" x2="420" y2="216" stroke="#a6cbb9" stroke-width="8" stroke-linecap="round" opacity="0.25"/>
+  <!-- Zweite Kurve (sanft grün) -->
+  <path d="M96 346 L210 296 L312 272 L416 226" fill="none" stroke="#9ad4b7" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+  <!-- Hauptkurve (Gold / Ernte) -->
+  <path d="M96 346 L192 268 L266 296 L412 136" fill="none" stroke="#f5b841" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M342 136 H412 V206" fill="none" stroke="#f5b841" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Übergabe-Punkt -->
+  <circle cx="192" cy="268" r="18" fill="#ffffff" stroke="#f5b841" stroke-width="10"/>
+</svg>

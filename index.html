@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#144535">
+  <meta name="description" content="Pensionsrechner für Landwirtschaft & Urlaub am Bauernhof – Vergleich von Pensionsoptionen, Hofübergabe und Familieneinkommen.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pensionsrechner">
+  <title>Pensionsrechner – Hofübergabe &amp; Familieneinkommen</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#195944"/>
+                <stop offset="100%" stop-color="#0f3629"/>
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" rx="11" fill="url(#brandGrad)"/>
+            <path d="M7.5 24.5L14.5 16.5L19.8 20L28.5 11" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23.2 11H28.5V16.3" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14.5" cy="16.5" r="2.5" fill="#ffffff" stroke="#fbbf24" stroke-width="1.6"/>
+            <path d="M7.5 27.5H28.5" stroke="#a7f3d0" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Pensionsrechner</h1>
+          <p class="brand-sub">Landwirtschaft, Urlaub am Bauernhof &amp; Hofübergabe</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button type="button" id="btnInstallPwa" class="btn btn-primary btn-sm hidden" title="Als App installieren">
+          <span aria-hidden="true">📲</span> <span>Installieren</span>
+        </button>
+        <button type="button" id="btnExportJson" class="btn btn-ghost btn-sm" title="Daten als JSON sichern">
+          <span aria-hidden="true">💾</span> <span class="hide-xs">Sichern</span>
+        </button>
+        <label class="btn btn-ghost btn-sm file-btn" title="JSON-Sicherung laden">
+          <span aria-hidden="true">📂</span> <span class="hide-xs">Laden</span>
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+        </label>
+        <button type="button" id="btnExportExcelHeader" class="btn btn-ghost btn-sm" title="Auswertung als Excel-Datei (.xlsx) exportieren">
+          <span aria-hidden="true">📗</span> <span class="hide-xs">Excel</span>
+        </button>
+        <button type="button" id="btnPrint" class="btn btn-ghost btn-sm" title="Als PDF drucken">
+          <span aria-hidden="true">🖨️</span> <span class="hide-xs">Drucken</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick-Jump Navigation -->
+    <nav class="mobile-jump-nav no-print" aria-label="Schnellnavigation">
+      <a href="#section-inputs" class="jump-link active" data-section="section-inputs">Eingaben</a>
+      <a href="#section-chart" class="jump-link" data-section="section-chart">Graph</a>
+      <a href="#section-compare" class="jump-link" data-section="section-compare">Vergleich</a>
+      <a href="#section-table" class="jump-link" data-section="section-table">Tabelle</a>
+    </nav>
+  </header>
+
+  <main class="app-layout">
+    <!-- LEFT COLUMN: INPUTS -->
+    <aside id="section-inputs" class="inputs-column">
+      <!-- Card 1: Aktuelles Betriebseinkommen & Rahmenbedingungen -->
+      <section class="card" aria-labelledby="heading-base">
+        <div class="card-header">
+          <div>
+            <span class="step-pill">Schritt 1</span>
+            <h2 id="heading-base">Betrieb &amp; Zeitraum</h2>
+            <p class="card-hint">Alle Werte <strong>Netto</strong> (wie von der SVS berechnet).</p>
+          </div>
+          <button type="button" id="btnResetDefaults" class="btn btn-text btn-xs no-print" title="Standardwerte wiederherstellen">
+            Zurücksetzen
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="farmIncomeYearly">Landwirtschaft (Netto / Jahr)</label>
+            <div class="input-suffix">
+              <input type="number" id="farmIncomeYearly" inputmode="decimal" min="0" step="500" value="8000">
+              <span>€/Jahr</span>
+            </div>
+            <small class="field-meta" id="farmMonthlyHint">≈ 667 €/Monat</small>
+          </div>
+
+          <div class="field">
+            <label for="uabIncomeYearly">Urlaub am Bauernhof (Netto / Jahr)</label>
+            <div class="input-suffix">
+              <input type="number" id="uabIncomeYearly" inputmode="decimal" min="0" step="500" value="2000">
+              <span>€/Jahr</span>
+            </div>
+            <small class="field-meta" id="uabMonthlyHint">≈ 167 €/Monat</small>
+          </div>
+        </div>
+
+        <div class="summary-pill">
+          <span>Gesamtbetrieb (Netto)</span>
+          <strong id="totalBizSummary">10.000 €/Jahr (833 €/Mon.)</strong>
+        </div>
+
+        <div class="form-grid form-grid-dates">
+          <div class="field">
+            <label for="startMonth">Startdatum</label>
+            <div class="month-year-group">
+              <select id="startMonth" aria-label="Startmonat"></select>
+              <input type="number" id="startYear" inputmode="numeric" min="2020" max="2060" step="1" aria-label="Startjahr">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="endMonth">Enddatum</label>
+            <div class="month-year-group">
+              <select id="endMonth" aria-label="Endmonat"></select>
+              <input type="number" id="endYear" inputmode="numeric" min="2021" max="2090" step="1" aria-label="Endjahr">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="inflationRate">Durchschn. Inflation / Jahr</label>
+            <div class="input-suffix">
+              <input type="number" id="inflationRate" inputmode="decimal" min="0" max="15" step="0.1" value="2.0">
+              <span>%</span>
+            </div>
+            <small class="field-meta">Einkommen &amp; Pension steigen jährlich mit</small>
+          </div>
+
+          <div class="field">
+            <label for="motherBirthYear">Geburtsjahr <span class="opt-tag">(optional)</span></label>
+            <div class="input-suffix">
+              <input type="number" id="motherBirthYear" inputmode="numeric" min="1940" max="2000" step="1" value="1967" placeholder="z. B. 1967">
+              <span>Jahr</span>
+            </div>
+            <small class="field-meta">Zeigt Alter bei Break-Even &amp; Zieljahr</small>
+          </div>
+        </div>
+
+        <!-- Validation Error Banner -->
+        <div id="dateWarning" class="alert alert-warning hidden" role="alert"></div>
+
+        <!-- Advanced Collapsible Settings -->
+        <details class="advanced-details">
+          <summary>
+            <span>Erweiterte Optionen</span>
+            <span class="details-sub">Hofnachfolge, Arbeitszeit &amp; Referenz</span>
+          </summary>
+          <div class="advanced-body">
+            <div class="checkbox-row">
+              <input type="checkbox" id="includeStatusQuo" checked>
+              <label for="includeStatusQuo">
+                <strong>Referenz „Weiterbetrieb ohne Pension“</strong> im Graphen anzeigen
+              </label>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="brotherTakesFarmPct">Hofnachfolge übernimmt LW</label>
+                <div class="input-suffix">
+                  <input type="number" id="brotherTakesFarmPct" inputmode="decimal" min="0" max="150" step="5" value="100">
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="brotherTakesUabPct">Hofnachfolge übernimmt UaB</label>
+                <div class="input-suffix">
+                  <input type="number" id="brotherTakesUabPct" inputmode="decimal" min="0" max="150" step="5" value="100">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="motherWeeklyHours">Aktuelle Arbeitszeit (LW + UaB)</label>
+              <div class="input-suffix">
+                <input type="number" id="motherWeeklyHours" inputmode="decimal" min="0" max="100" step="1" value="50">
+                <span>Std./Woche</span>
+              </div>
+              <small class="field-meta">Berechnet eingesparte Arbeitszeit &amp; effektiven Stundenlohn beim Weiterarbeiten (0 = ausblenden).</small>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Card 2: Pensions-Optionen -->
+      <section class="card" aria-labelledby="heading-options">
+        <div class="card-header">
+          <div>
+            <span class="step-pill">Schritt 2</span>
+            <h2 id="heading-options">Pensions-Optionen</h2>
+            <p class="card-hint">Monatspension Netto (<strong>14×/Jahr</strong>). Mit Antritt erfolgt die sofortige Hofübergabe.</p>
+          </div>
+        </div>
+
+        <div id="scenariosList" class="scenarios-list"></div>
+
+        <button type="button" id="btnAddScenario" class="btn btn-primary btn-block no-print">
+          <span aria-hidden="true">＋</span> Weitere Pensions-Option hinzufügen
+        </button>
+      </section>
+    </aside>
+
+    <!-- RIGHT COLUMN: RESULTS & VISUALS -->
+    <div class="results-column">
+      <!-- Top Control Strip: Perspective + View Mode -->
+      <section class="card controls-card" aria-label="Ansichtseinstellungen">
+        <div class="controls-row">
+          <div class="control-group">
+            <span class="control-label">Perspektive</span>
+            <div class="segmented" role="group" aria-label="Perspektive wählen">
+              <button type="button" class="seg-btn active" data-perspective="mother">
+                <span aria-hidden="true">👤</span> Persönlich
+              </button>
+              <button type="button" class="seg-btn" data-perspective="family">
+                <span aria-hidden="true">👨‍👩‍👦</span> Familieneinkommen
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Darstellung</span>
+            <div class="segmented" role="group" aria-label="Diagrammtyp wählen">
+              <button type="button" class="seg-btn active" data-chartmode="cumulative">
+                Kumuliert (Gesamt)
+              </button>
+              <button type="button" class="seg-btn" data-chartmode="monthly">
+                Monatlich (Ø)
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Kaufkraft</span>
+            <div class="segmented" role="group" aria-label="Inflationsdarstellung wählen">
+              <button type="button" class="seg-btn active" data-valuemode="nominal">
+                Nominal (inkl. Infl.)
+              </button>
+              <button type="button" class="seg-btn" data-valuemode="real">
+                Heutige Kaufkraft
+              </button>
+            </div>
+          </div>
+        </div>
+        <p id="perspectiveExplainer" class="perspective-note"></p>
+      </section>
+
+      <!-- Highlight KPIs Banner -->
+      <section id="kpiStrip" class="kpi-strip" aria-label="Wichtigste Kennzahlen"></section>
+
+      <!-- Main Interactive Chart Card -->
+      <section id="section-chart" class="card chart-card" aria-labelledby="heading-chart">
+        <div class="chart-header">
+          <div>
+            <h2 id="heading-chart">Einkommensentwicklung im Zeitverlauf</h2>
+            <p id="chartSubtitle" class="card-hint"></p>
+          </div>
+          <div id="chartLegend" class="chart-legend"></div>
+        </div>
+
+        <div class="chart-wrapper" id="chartContainer">
+          <svg id="mainChartSvg" class="chart-svg" role="img" aria-label="Einkommensverlauf als Liniendiagramm"></svg>
+          <div id="chartTooltip" class="chart-tooltip hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Interactive Horizon Quick Slider -->
+        <div class="horizon-bar no-print">
+          <div class="horizon-top">
+            <label for="endYearSlider">Betrachtungsende live anpassen</label>
+            <strong id="endYearSliderLabel" class="horizon-badge">Dez 2067 (Alter 100)</strong>
+          </div>
+          <input type="range" id="endYearSlider" min="2028" max="2075" step="1" value="2067">
+          <div class="horizon-ticks">
+            <span id="sliderMinLabel">2028</span>
+            <span id="sliderDurationLabel">41 Jahre</span>
+            <span id="sliderMaxLabel">2075</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Break-Even & Decision Insights -->
+      <section class="card insights-card" aria-labelledby="heading-insights">
+        <div class="card-header">
+          <div>
+            <h2 id="heading-insights">Entscheidungs-Check &amp; Break-Even</h2>
+            <p class="card-hint">Automatischer Vergleich der Pensions-Optionen für persönliches Einkommen, Familie und Arbeitszeit.</p>
+          </div>
+        </div>
+        <div id="insightsList" class="insights-list"></div>
+      </section>
+
+      <!-- Scenario Comparison Cards & Family Split Bars -->
+      <section id="section-compare" class="card" aria-labelledby="heading-compare">
+        <div class="card-header">
+          <div>
+            <h2 id="heading-compare">Szenarien im direkten Zahlenvergleich</h2>
+            <p class="card-hint">Gesamtsumme im gewählten Zeitraum inkl. Aufteilung zwischen persönlichem Einkommen und Hofnachfolge.</p>
+          </div>
+        </div>
+
+        <div id="comparisonCards" class="comparison-grid"></div>
+      </section>
+
+      <!-- Year-by-Year Breakdown Table -->
+      <section id="section-table" class="card" aria-labelledby="heading-table">
+        <div class="card-header">
+          <div>
+            <h2 id="heading-table">Jahresübersicht (Detailtabelle)</h2>
+            <p class="card-hint">Jährliche und kumulierte Netto-Einkommen je Kalenderjahr.</p>
+          </div>
+          <div class="table-actions no-print">
+            <div class="segmented segmented-sm" role="group" aria-label="Tabellenwert wählen">
+              <button type="button" class="seg-btn active" data-tablemetric="annual">Pro Jahr</button>
+              <button type="button" class="seg-btn" data-tablemetric="cumulative">Kumuliert</button>
+            </div>
+            <button type="button" id="btnExportExcel" class="btn btn-primary btn-sm" title="Komplette Auswertung als Excel (.xlsx) herunterladen">
+              <span aria-hidden="true">📗</span> Excel (.xlsx)
+            </button>
+            <button type="button" id="btnExportCsv" class="btn btn-outline btn-sm">
+              <span aria-hidden="true">📊</span> CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table id="yearlyTable" class="data-table"></table>
+        </div>
+      </section>
+
+      <!-- Print Footer / Info -->
+      <footer class="app-footer">
+        <p>
+          <strong>Hinweis zur Berechnung:</strong> Alle Angaben in Netto. Die monatliche Pension wird exakt mit <strong>14 Auszahlungen/Jahr</strong>
+          (entspricht Faktor 14/12 pro Monat inkl. aliquoter Sonderzahlungen) gerechnet. Bei Hofübergabe zum Pensionsantritt fällt das persönliche Betriebseinkommen auf 0 € und wird im Familieneinkommen von der Hofnachfolge weitergeführt.
+          Alle Daten werden ausschließlich lokal im Browser gespeichert.
+        </p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="engine.js"></script>
+  <script src="chart.js"></script>
+  <script src="excel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
